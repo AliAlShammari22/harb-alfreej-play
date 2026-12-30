@@ -16561,7 +16561,7 @@ addEventListener('pointerdown', e => {
 /* ---------- the card: one object everywhere, from the hand in the battle to the chest ----------
    The picture of his 3D model from heroes/pics/ (tools/pictures/heroes.py) before his own home (homes.py).
    Heroes in DRAWN have one drawing instead of the two (tools/pictures/drawn.py). */
-const DRAWN = new Set(["abu_nabita","antar","boy_spiky","bu_salem","jinn","khabbaz","musaed","nokhatha","shaheen"]);
+const DRAWN = new Set(["abu_nabita","antar","boy_spiky","bu_salem","fazaa_pot","jinn","juha","khabbaz","musaed","nokhatha","shaheen"]);
 const isDrawn = k => DRAWN.has(folderOf(k));
 const card3d = k => 'heroes/pics/' + folderOf(k) + '.webp';
 const homeOf = k => 'heroes/' + (isDrawn(k) ? 'drawn/' : 'homes/') + folderOf(k) + '_card.webp';
