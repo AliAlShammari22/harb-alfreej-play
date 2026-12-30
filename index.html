@@ -14242,7 +14242,7 @@ let starsWas=[-1,-1];
 function starPop(){[[snap.foe,'cs',0],[snap.me,'ms',1]].forEach(([n,id,i])=>{if(n===starsWas[i])return;const b=$(id).parentElement,up=n>Math.max(0,starsWas[i]);starsWas[i]=n;b.className=(i?'sm':'sf')+(n?'':' no');if(up){void b.offsetWidth;b.classList.add('hit')}})}
 
 /* ---------- behind each hero stands his own home (tools/pictures/homes.py); s: the outfit he tries on tints it ---------- */
-const homePage = k => 'heroes/homes/' + (k === CHIEF ? 'al_oud' : folderOf(k)) + '_page.webp';
+const homePage = k => k === CHIEF ? 'heroes/homes/al_oud_page.webp' : 'heroes/' + (isDrawn(k) ? 'drawn/' : 'homes/') + folderOf(k) + '_page.webp';
 function setBg(k, s) {
   const place = $('sbg');
   if (!place) return;
@@ -16559,16 +16559,20 @@ addEventListener('pointerdown', e => {
   i.animate([{ transform: 'scale(.3)', opacity: .9 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 320, easing: 'ease-out' }).onfinish = () => i.remove();
 }, { passive: true });
 /* ---------- the card: one object everywhere, from the hand in the battle to the chest ----------
-   The picture of his 3D model from heroes/pics/ (tools/pictures/heroes.py) before his own home (homes.py). */
+   The picture of his 3D model from heroes/pics/ (tools/pictures/heroes.py) before his own home (homes.py).
+   Heroes in DRAWN have one drawing instead of the two (tools/pictures/drawn.py). */
+const DRAWN = new Set(["jinn","khabbaz","nokhatha"]);
+const isDrawn = k => DRAWN.has(folderOf(k));
 const card3d = k => 'heroes/pics/' + folderOf(k) + '.webp';
-const homeOf = k => 'heroes/homes/' + folderOf(k) + '_card.webp';
+const homeOf = k => 'heroes/' + (isDrawn(k) ? 'drawn/' : 'homes/') + folderOf(k) + '_card.webp';
 const faceOf = k => 'heroes/faces/' + folderOf(k) + '.webp';
 /* the colour that stands there until his home has loaded, his `air` in framing.json */
 const CARDAIR = {"all":"#5cc8f0","nokhatha":"#4fc3ee","abu_nabita":"#ffc861","boy_spiky":"#ffd98a","shaheen":"#bfe9ff","musaed":"#8fe0c4","bu_salem":"#37c6c9","antar":"#8fe0d8","juha":"#ffd77a","fazaa_pot":"#ffc25e","jinn":"#f3b5ff","dowwa":"#8a7be0","iftar_cannon":"#ff9d7a","mutabbib":"#c9a2ff","haddaq":"#7fd4ff","jazzaf":"#ffe08a","khabbaz":"#ff9f4a","bait_alshaar":"#ffcf9a","sakhla":"#a6e27a","cat_orange":"#ffe39a","hamsa":"#69d6e8","dhab":"#e6a36a","tawash":"#7fdcc6","camel":"#b9e6ff","saqqar":"#ffb68a","sahhara":"#f7a6e6","bu_hadidan":"#ffb347","hadidan":"#ffd9a0","marzouqa":"#3f8ee6","um_alsaaf":"#d9a2f7","himarat_algayla":"#ffc04d","jathoum":"#ffb0d2","tantal":"#9fd0ff","bu_barood":"#ffcd85","zarqa":"#ffc3a0","hatim":"#ff9a8a","shahrazad":"#8fa8ff","ibn_battuta":"#f2c477","sindbad":"#6fd3f5"};
 
 const cardAir = k => CARDAIR[folderOf(k)] || '#5cc8f0';
 function cardFace(k) {
-  return '<span class="art" style="--air:' + cardAir(k) + '"><img alt="" decoding="async" class="home" src="' + homeOf(k) + '"><img alt="" decoding="async" class="him" src="' + card3d(k) + '"></span>';
+  return '<span class="art" style="--air:' + cardAir(k) + '"><img alt="" decoding="async" class="home" src="' + homeOf(k) + '">'
+    + (isDrawn(k) ? '' : '<img alt="" decoding="async" class="him" src="' + card3d(k) + '">') + '</span>';
 }
 /* The name is as large as its band lets it be; a long one of several words stands in two lines. All names are measured together in a
    hidden line of their own, never in the cards: a card may be asleep on a shelf below. The letters come from the web and may arrive
@@ -16624,7 +16628,7 @@ function inside(k, withLevel) {
 /* a page that shows cards has them decoded before it opens, a few at a time */
 const cardsReady = new Set();
 function readyCards(list) {
-  const wait = list.flatMap(k => [homeOf(k), card3d(k)]).filter(src => src && !cardsReady.has(src));
+  const wait = list.flatMap(k => isDrawn(k) ? [homeOf(k)] : [homeOf(k), card3d(k)]).filter(src => src && !cardsReady.has(src));
   const next = () => {
     const src = wait.shift();
     if (!src) return;
