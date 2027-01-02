@@ -323,7 +323,7 @@ small.pr{justify-content:center;margin-top:3px}.btn small.pr{display:flex}.pr{di
 /* what is covered stands still, and costs nothing */
 .over #menu *,.over #menu::before,.over #menu *::before,.over #menu *::after,.over2 #page *,.over2 #page *::before,.over2 #page *::after{animation-play-state:paused!important}
 /* the fast fight */
-.rushy #clock{background:linear-gradient(#ff6a3a,#c8141c)}
+.rushy #clock{background:#e5352b;color:#fff}
 /* the yard */
 #studio{position:absolute;inset:0;z-index:80;background:#05040c;display:grid;place-items:center;transition:opacity .4s}#studio.bye{opacity:0;pointer-events:none}#studio :is(video,img){width:min(100%,56.25vh);width:min(100%,56.25dvh);aspect-ratio:9/16;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 9% 91%,transparent);mask:linear-gradient(transparent,#000 9% 91%,transparent)}
 /* ===== one set of materials for every screen: cream plates on sand, wood for words, sadu on the edges.
@@ -14067,10 +14067,10 @@ function size(){const box=renderer.domElement.parentElement,w=box.clientWidth,h=
  for(let i=0;i<26;i++){const d=(lo+hi)/2;cam.position.copy(dir).multiplyScalar(d);cam.lookAt(0,0,0);cam.updateMatrixWorld();top=Math.max(at(0,20,-292).y,at(0,150,-235).y);bot=at(0,0,294).y;if(at(200,0,270).x<=1&&top-bot<=2.08)hi=d;else lo=d}
  /* stretch a little vertically so the tilted field covers the whole height */
  const sy=Math.min(1.4,2/(top-bot)),e=cam.projectionMatrix.elements;e[5]*=sy;e[9]=(top+bot)/2*sy;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();camHome.copy(cam.position)}
-let LOOK=[[],[]];const TICK=1/60;/* the fast fight: everything runs at one and a half the pace, no clock: it ends when a castle falls */
-const RUSH=16,PACE=1.5,inMode=m=>!!(REC&&!training&&!intro&&((replay&&SAVE.rep?SAVE.rep:REC).mode&m)),rush=()=>inMode(RUSH);/* the main fight: whoever is played stands his own time before he moves ("stand" in heroes.json, settles() in game.cpp, the clock in battle_fx/16_clock.js) */const TIMED=64,timed=()=>inMode(TIMED);let tick=0,acc=0,REC=null,replay=null;
+let LOOK=[[],[]];const TICK=1/60;/* the fast fight: everything runs at one and a half the pace, no clock: it ends when a castle falls. Each tick is longer there, never more ticks: one and a half ticks a picture makes every walk stutter */
+const RUSH=16,PACE=1.5,inMode=m=>!!(REC&&!training&&!intro&&((replay&&SAVE.rep?SAVE.rep:REC).mode&m)),rush=()=>inMode(RUSH),beat=()=>rush()?TICK*PACE:TICK;/* the main fight: whoever is played stands his own time before he moves ("stand" in heroes.json, settles() in game.cpp, the clock in battle_fx/16_clock.js) */const TIMED=64,timed=()=>inMode(TIMED);let tick=0,acc=0,REC=null,replay=null;
 function runTick(){if(replay){for(const [t,c,x,y] of replay.ev)if(t===tick){core.deploy(c,x,y);readEvents()}for(const [t,w,k] of replay.em)if(t===tick)bubble(w,k)}
- core.step(TICK);tick++;readEvents();{const p=core.state()>>>2,f=new Float32Array(core.memory.buffer,p*4,8);snap.time=f[0];snap.el=f[1];snap.over=f[3];snap.me=f[4];snap.foe=f[5];snap.extra=f[7]}if(!replay&&!training)foeMood();if(snap.over){snap=readState();replay?endReplay():endBattle()}}
+ core.step(beat());tick++;readEvents();{const p=core.state()>>>2,f=new Float32Array(core.memory.buffer,p*4,8);snap.time=f[0];snap.el=f[1];snap.over=f[3];snap.me=f[4];snap.foe=f[5];snap.extra=f[7]}if(!replay&&!training)foeMood();if(snap.over){snap=readState();replay?endReplay():endBattle()}}
 /* build and upload every figure of this fight before it is needed, one at a time behind the doors */
 const heat=[],hot={};let heated=null;
 function preheat(list){for(const [t,side] of list){const k=t+'-'+side;if(hot[k]||!(t>=0))continue;hot[k]=1;heat.push(()=>makeUnit(t,side))}}
@@ -14084,14 +14084,14 @@ function setQ(q){quality=q;renderer.setPixelRatio(q);const b=renderer.domElement
 let half=0;
 function loop(ms){requestAnimationFrame(loop);const real=ms-last;if(state==='menu'&&!hero.on&&(half^=1))return;const dt=Math.max(0,Math.min(.05,real/1000||0))*showPace();last=ms;if(Y){yardFrame(dt,real);return}const zip=state!=='menu'&&rush()?PACE:1;if(state!=='pause'&&!frozen)now+=dt*zip;
  music();shore();if(state==='menu'){if(!hero.on&&heat.length)heatStep();else if(heated)heatStep();drawStage(dt);return}
- if(state==='run'&&!frozen){keepPace(real);acc+=dt*zip*(replay?replay.speed:intro?intro.rate*(intro.fast||1):1);let n=0;while(acc>=TICK&&state==='run'&&n++<12){acc-=TICK;runTick()}if(n){snap=readState();if(intro)introTick(dt*(intro.fast||1))}}
+ if(state==='run'&&!frozen){keepPace(real);acc+=dt*(replay?replay.speed:intro?intro.rate*(intro.fast||1):1);let n=0;while(acc>=TICK&&state==='run'&&n++<12){acc-=TICK;runTick()}if(n){snap=readState();if(intro)introTick(dt*(intro.fast||1))}}
  if(state!=='pause'){if(!frozen)sync(dt*zip);runFx(dt*(zip>1?1.25:1));ambient(dt);drawBits(dt)}
  if(frozen==='intro'||heated)heatStep();
  sailBoat();waterT.value=now;const any=ANY(sel);far.visible=state==='run'&&any;
  zone.visible=state==='run'&&sel!==null;lanes.forEach((m,i)=>m.visible=zone.visible&&!any&&snap.towers[3+i].hp<=0);cam.position.copy(camHome);
  drawGhost(dt);hud();shoot(cam)}
 /* ---------- what is open, what is not ---------- */
-const RULES=42;let party=-1;
+const RULES=43;let party=-1;
 /* before the release set TESTING to false: heroes open with their arenas, and the switch in the settings (menu/testing.js) is gone.
    Until then that switch decides: everything open, or the game as a new player has it */
 const TESTING=true,OPENKEY='harb-alfreej-open';
@@ -15456,9 +15456,9 @@ function hdNextBlow(u) {
    on: the clip is in use. restart: a blow came before he was ready, so blend to it */
 function hdAim(H, u, dt, ending) {
   const { length } = H.model.clips.attack, { release } = H.info.attack;
-  if (u.atk > H.lastAtk + 1e-4) H.shotAt = tick * TICK - .25 + u.atk;
+  if (u.atk > H.lastAtk + 1e-4) H.shotAt = tick * beat() - .25 + u.atk;
   H.lastAtk = u.atk;
-  const since = tick * TICK + acc - H.shotAt, until = hdNextBlow(u) - acc;
+  const ahead = acc * beat() / TICK, since = tick * beat() + ahead - H.shotAt, until = hdNextBlow(u) - ahead;
   const interval = since + until, press = Math.min(50, interval) < length + .1 ? length / interval : 1;
   let time;
   if (since * press < length - release) time = release + since * press;
@@ -22326,7 +22326,7 @@ function applySetup(R){CARDS.forEach((c,k)=>{core.level(0,k,R.a[k]);core.level(1
 function toArena(R){sel=null;dressStage(false);scene.background=new THREE.Color(applyArena(R.ar).out);applySetup(R);state='run';$('page').hidden=true;$('menu').hidden=true;$('battle').hidden=false;$('wrap').appendChild(renderer.domElement);reset(R.seed);size();frozen='intro';sync(0);pace.n=pace.sum=pace.from=0;CROWD.trim();{const all=[...cast(R.deck,0),...cast(R.foe,1)];preheat(all);hdPre(all)}MU.key='';$('battle').classList.toggle('watch',!!replay);$('battle').classList.toggle('rushy',!!(R.mode&RUSH));$('emo').hidden=!!replay;$('moods').hidden=true}
 setTimeout(()=>{if(state==='menu'&&$('gate').hidden)hdPre(cast(SAVE.deck,0))},6000); /* not into a game that has its own cast by now */
 function startBattle(){audio();const first=SAVE.tut<9&&SAVE.wins<3&&!challenge,lv=Math.min(MAX,Math.max(1+Math.floor(SAVE.pearls/200),ALL_OPEN?Math.round(SAVE.deck.reduce((a,k)=>a+SAVE.lvl[k],0)/8):1)),pool=CARDS.map((c,k)=>k).filter(k=>k!==1&&(ALL_OPEN&&!first||(CARDS[k].sea?SAVE.pearls>=300:(CARDS[k].p||0)<=SAVE.pearls)));
- REC=challenge?{...challengeSetup(),ar:arenaNo()}:{a:SAVE.lvl.slice(),b:CARDS.map(()=>lv),foe:first?[1,...shuffle(pool)].slice(0,8):rivalDeck([1,...pool],SAVE.deck,brainOf()),br:first?0:Math.min(1,might()+(rushed?0:TIMER_EDGE)),sk:first?0:might()+(rushed?0:TIMER_EDGE),mode:rushed?RUSH:TIMED|COMBOS,deck:SAVE.deck.slice(),ar:arenaNo()};
+ REC=challenge?{...challengeSetup(),ar:arenaNo()}:{a:SAVE.lvl.slice(),b:CARDS.map(()=>lv),foe:first?[1,...shuffle(pool)].slice(0,8):rivalDeck([1,...pool],SAVE.deck,brainOf()),br:first?0:Math.min(1,might()+(rushed?0:TIMER_EDGE)),sk:first?0:might()+(rushed?0:TIMER_EDGE),mode:(rushed?RUSH:TIMED)|COMBOS,deck:SAVE.deck.slice(),ar:arenaNo()};
  {const sh=()=>CARDS.map(()=>SAVE.pearls>150&&Math.random()<.25?1+Math.random()*3|0:0).map((look,k)=>hdHasSkin(k,look)?look:0);Object.assign(REC,{l:[looks(),sh()],t:[SAVE.tw,Math.random()<.5&&SAVE.pearls>100?1+Math.random()*5|0:0]})}
  quickTower=0;Object.assign(REC,{v:RULES,seed:(Math.random()*1e9)|1,ev:[],em:[],names:[SAVE.name,foeName],pics:[SAVE.av,foePic],bn:[SAVE.bn,foeBn]});quiet=[0,0];foeTalk=0;lastCrown=[0,0];
  /* a fight that is never finished counts as lost the next time the game opens */
